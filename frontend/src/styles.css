@@ -1,0 +1,408 @@
+:root {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --col-bg: #e8eaed;
+  --border: #d1d5db;
+  --text: #111827;
+  --muted: #6b7280;
+  --radius: 8px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.10);
+
+  --priority-low: #6b7280;
+  --priority-medium: #2563eb;
+  --priority-high: #ea580c;
+  --priority-urgent: #dc2626;
+
+  --breach-border: #dc2626;
+  --breach-bg: #fef2f2;
+
+  --btn-primary: #2563eb;
+  --btn-danger: #dc2626;
+  --btn-secondary: #4b5563;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.btn {
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:hover:not(:disabled) { opacity: 0.85; }
+
+.btn-primary { background: var(--btn-primary); color: #fff; }
+.btn-danger  { background: var(--btn-danger);  color: #fff; }
+.btn-ghost   { background: transparent; color: var(--btn-secondary); border: 1px solid var(--border); }
+
+/* ── Toast / error banner ── */
+.toast-container {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  background: #1f2937;
+  box-shadow: var(--shadow);
+  animation: slidein 0.2s ease;
+}
+.toast.error { background: var(--btn-danger); }
+
+@keyframes slidein {
+  from { transform: translateX(40px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ── Stats strip ── */
+.stats-strip {
+  display: flex;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--col-bg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-pill .stat-num { font-size: 16px; }
+.stat-pill.breached { background: #fef2f2; color: var(--breach-border); }
+
+/* ── Filters ── */
+.filters-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.filters-bar label { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+
+.filters-bar select {
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+/* ── Board ── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 20px 24px;
+  min-height: calc(100vh - 160px);
+}
+
+.column {
+  background: var(--col-bg);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 200px;
+}
+
+.column.drop-target-allowed  { outline: 2px dashed var(--btn-primary); }
+.column.drop-target-forbidden { opacity: 0.4; }
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.column-count {
+  font-size: 12px;
+  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* ── Ticket Card ── */
+.ticket-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  border-left: 3px solid transparent;
+  position: relative;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.ticket-card.breached {
+  border-left-color: var(--breach-border);
+  background: var(--breach-bg);
+}
+
+.ticket-card.flash-error {
+  animation: flash-red 0.5s ease;
+}
+
+@keyframes flash-red {
+  0%, 100% { background: var(--surface); }
+  50%       { background: #fecaca; }
+}
+
+.ticket-subject {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ticket-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.priority-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.priority-badge.low    { background: var(--priority-low); }
+.priority-badge.medium { background: var(--priority-medium); }
+.priority-badge.high   { background: var(--priority-high); }
+.priority-badge.urgent { background: var(--priority-urgent); }
+
+.sla-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--breach-border);
+  color: #fff;
+}
+
+.ticket-age {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.ticket-email {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-actions .btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  flex: 1;
+}
+
+.card-delete {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 16px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
+.card-delete:hover { background: #fee2e2; color: var(--btn-danger); }
+
+/* ── Loading / spinner ── */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--btn-primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── Modal ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+.modal h2 {
+  margin: 0 0 20px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.form-field {
+  margin-bottom: 14px;
+}
+
+.form-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.form-field input,
+.form-field textarea,
+.form-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.form-field input:focus,
+.form-field textarea:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: var(--btn-primary);
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+}
+
+.form-field textarea { resize: vertical; min-height: 80px; }
+
+.field-error {
+  font-size: 11px;
+  color: var(--btn-danger);
+  margin-top: 3px;
+}
+
+.form-field input.has-error,
+.form-field textarea.has-error,
+.form-field select.has-error {
+  border-color: var(--btn-danger);
+}
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* ── Mutation spinner indicator ── */
+.mutation-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 12px;
+}
